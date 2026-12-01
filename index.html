@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI Mentor Code Extractor Genius - paste a link and get its real view-page-source: copy, open in a new tab, download index.html. Unblock mode removes client-side right-click / view-source blocks.">
+<title>AI Mentor · Code Extractor Genius — View-Blocked Source Page Extractor</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#070b1a;--text:#e8ecff;--muted:#9aa6d2;--card:rgba(16,22,48,.74);--card-border:rgba(120,140,255,.28);--input-bg:rgba(6,10,28,.7);--accent:#7c5cff;--accent2:#00e5ff;--accent3:#ff4fd8;--ok:#3dffa0;--err:#ff5c7a;--neon:0 0 12px rgba(124,92,255,.45),0 0 34px rgba(0,229,255,.25)}
+[data-theme="day"]{--bg:#eef3ff;--text:#15203d;--muted:#4b5a86;--card:rgba(255,255,255,.82);--card-border:rgba(80,100,220,.3);--input-bg:#fff;--accent:#5b3df5;--accent2:#0088cc;--accent3:#e03aa8;--ok:#0a9d62;--err:#d7264b;--neon:0 0 10px rgba(91,61,245,.2),0 0 26px rgba(0,136,204,.16)}
+html,body{margin:0;min-height:100%}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .5s ease,color .5s ease}
+[hidden]{display:none!important}
+
+/* ---------- background layers ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bgGradient{opacity:0;transition:opacity 1s ease;background:linear-gradient(120deg,#ff3d3d,#ff9f1c,#ffe600,#2ecc71,#00e5ff,#4b6bff,#b34dff,#ff3d3d);background-size:500% 500%;animation:rainbowShift 16s ease infinite}
+body.fx-glitter #bgGradient{opacity:.3}
+[data-theme="day"] body.fx-glitter #bgGradient{opacity:.5}
+@keyframes rainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#bgAurora{opacity:0;transition:opacity 1.2s ease}
+body.fx-aurora #bgAurora{opacity:1}
+#bgAurora span{position:absolute;width:70vmax;height:40vmax;border-radius:50%;filter:blur(70px);opacity:.55;background:linear-gradient(90deg,#00ffa3,#7c5cff,#00e5ff);animation:auroraDrift 20s ease-in-out infinite alternate;mix-blend-mode:screen}
+[data-theme="day"] #bgAurora span{opacity:.35;mix-blend-mode:normal}
+#bgAurora span:nth-child(1){left:-20vmax;top:-10vmax}
+#bgAurora span:nth-child(2){right:-25vmax;top:10vmax;background:linear-gradient(90deg,#ff4fd8,#7c5cff,#00e5ff);animation-delay:-7s;animation-duration:24s}
+#bgAurora span:nth-child(3){left:10vmax;bottom:-25vmax;background:linear-gradient(90deg,#00e5ff,#00ffa3,#ffe600);animation-delay:-13s;animation-duration:28s}
+@keyframes auroraDrift{0%{transform:translate(0,0) rotate(-8deg) scale(1)}50%{transform:translate(8vw,-4vh) rotate(4deg) scale(1.15)}100%{transform:translate(-6vw,6vh) rotate(-3deg) scale(.95)}}
+#fxCanvas{position:fixed;inset:0;z-index:40;pointer-events:none}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:clamp(12px,3vw,28px);display:flex;flex-direction:column;gap:clamp(12px,2.5vw,22px)}
+.top{text-align:center;padding:clamp(6px,2vw,14px) 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.badge{font-size:.78rem;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;border:1px solid var(--card-border);background:var(--card);color:var(--text)}
+.badge.free{color:#fff;background:linear-gradient(90deg,#7c5cff,#00e5ff);border:0}
+h1.title{margin:0;font-size:clamp(1.55rem,5.2vw,3.1rem);line-height:1.1;font-weight:900;letter-spacing:-.01em;background:linear-gradient(90deg,#7c5cff,#00e5ff,#ff4fd8,#ffe600,#7c5cff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleFlow 8s linear infinite}
+body.fx-neon h1.title{animation:titleFlow 8s linear infinite,neonTitle 3s ease-in-out infinite}
+@keyframes titleFlow{to{background-position:300% 0}}
+@keyframes neonTitle{0%,100%{filter:drop-shadow(0 0 6px rgba(124,92,255,.5)) drop-shadow(0 0 14px rgba(0,229,255,.3))}50%{filter:drop-shadow(0 0 14px rgba(255,79,216,.7)) drop-shadow(0 0 30px rgba(0,229,255,.55))}}
+.subtitle{margin:8px auto 0;max-width:760px;color:var(--muted);font-size:clamp(.95rem,2.4vw,1.1rem);line-height:1.6}
+.subtitle code{background:var(--input-bg);padding:1px 6px;border-radius:6px;font-size:.9em}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:clamp(14px,3vw,24px);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--neon);transition:box-shadow .6s ease,background .5s ease}
+body.fx-neon .card{animation:neonPulse 3.2s ease-in-out infinite}
+@keyframes neonPulse{0%,100%{box-shadow:0 0 10px rgba(124,92,255,.45),0 0 28px rgba(0,229,255,.3)}50%{box-shadow:0 0 18px rgba(255,79,216,.55),0 0 40px rgba(0,229,255,.5)}}
+
+/* ---------- controls ---------- */
+.mode-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--card-border);border-radius:12px;padding:4px;background:var(--input-bg);gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:9px;font-weight:700;cursor:pointer;font-size:.95rem;transition:.25s}
+.seg button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 0 14px rgba(124,92,255,.55)}
+.mode-hint{margin:0;color:var(--muted);font-size:.88rem;max-width:46ch}
+.url-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#url{flex:1 1 260px;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--card-border);background:var(--input-bg);color:var(--text);font-size:1rem;outline:none;transition:.25s}
+#url:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,229,255,.25),0 0 18px rgba(0,229,255,.35)}
+.btn{border:1px solid var(--card-border);background:var(--input-bg);color:var(--text);padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:.95rem;transition:transform .15s ease,box-shadow .25s ease,background .25s;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-align:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(90deg,#7c5cff,#00e5ff);color:#fff;border:0;box-shadow:0 0 18px rgba(124,92,255,.55)}
+.btn.big{padding:15px 18px;font-size:1.05rem}
+.btn.small{padding:6px 10px;font-size:.8rem;border-radius:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px dashed var(--card-border);background:transparent;color:var(--muted);padding:6px 11px;border-radius:999px;font-size:.82rem;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--text);border-color:var(--accent2);box-shadow:0 0 10px rgba(0,229,255,.35)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- progress ---------- */
+.progress{margin-top:16px}
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+#status{font-weight:600;color:var(--text);font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pct{font-size:clamp(1.4rem,4vw,2rem);font-weight:900;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#7c5cff,#00e5ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:3.2em;text-align:right;flex:0 0 auto}
+.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--card-border);overflow:hidden;position:relative}
+[data-theme="day"] .bar{background:rgba(0,0,0,.08)}
+.bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#00e5ff,#ff4fd8,#ffe600);background-size:200% 100%;animation:barFlow 2s linear infinite;transition:width .35s ease}
+.bar.busy>i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1.2s linear infinite}
+.bar.error>i{background:linear-gradient(90deg,#ff5c7a,#ff9f1c);animation:none}
+@keyframes barFlow{to{background-position:200% 0}}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.log{margin:8px 0 0;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);max-height:120px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px}
+[data-theme="day"] .log{background:rgba(0,0,0,.05)}
+.ai-line{margin:8px 0 0;font-size:.88rem;color:var(--text);line-height:1.5}
+.error{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,92,122,.5);background:rgba(255,92,122,.12);color:var(--text);line-height:1.55}
+.error b{color:var(--err)}
+.error p{margin:8px 0 0}
+.error ul{margin:8px 0 0;padding-left:20px}
+
+/* ---------- result ---------- */
+.result-title{margin:18px 0 0;font-size:clamp(1.1rem,3vw,1.45rem);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.result-title .from{font-size:.85rem;color:var(--muted);font-weight:500;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--input-bg);border:1px solid var(--card-border);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:1.05rem;color:var(--text);word-break:break-all}
+.stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+
+/* ---------- viewer ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--card-border);background:var(--input-bg);color:var(--muted);padding:8px 13px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.9rem}
+.tabs button.active{color:#fff;background:linear-gradient(90deg,#7c5cff,#00e5ff);border:0}
+.viewer-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:var(--muted);font-size:.85rem}
+#find{padding:8px 12px;border-radius:10px;border:1px solid var(--card-border);background:var(--input-bg);color:var(--text);font-size:.88rem;min-width:0;flex:1 1 200px}
+.mini{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#codePre{margin:0;padding:14px;background:#0f1530;border:1px solid var(--card-border);border-radius:14px;overflow:auto;max-height:62vh;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;white-space:pre;color:#dbe4ff;tab-size:2}
+mark{background:#ffe600;color:#111;border-radius:2px;padding:0 1px}
+.hint{color:var(--muted);line-height:1.6;margin:6px 0 0}
+#analysisPane h3{font-size:1rem;margin:16px 0 6px}
+#analysisPane ul{padding-left:20px;line-height:1.7;margin:6px 0}
+.assets-wrap{overflow-x:auto;border:1px solid var(--card-border);border-radius:12px}
+.assets{list-style:none;margin:0;padding:0;min-width:560px}
+.assets li{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px dashed var(--card-border);font-size:.82rem}
+.assets li:last-child{border-bottom:0}
+.tag{font-weight:800;text-transform:uppercase;font-size:.68rem;letter-spacing:.06em;padding:3px 6px;border-radius:6px;text-align:center;background:rgba(124,92,255,.25);color:var(--text)}
+.tag.js{background:rgba(255,193,7,.28)}.tag.css{background:rgba(0,229,255,.25)}.tag.image{background:rgba(61,255,160,.22)}.tag.iframe{background:rgba(255,92,122,.25)}
+.assets .url{font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+
+/* ---------- notes ---------- */
+.note h2{margin:0 0 10px;font-size:1.2rem}
+.note h3{margin:16px 0 6px;font-size:1rem}
+.note p,.note li{color:var(--muted);line-height:1.65}
+.note p{margin:8px 0}
+.note ul{padding-left:20px;margin:8px 0}
+.note b{color:var(--text)}
+.note .tl{color:var(--text);background:rgba(124,92,255,.18);padding:1px 6px;border-radius:6px}
+footer{color:var(--muted);font-size:.8rem;text-align:center;line-height:1.6;padding:10px 0 30px}
+
+/* ---------- side tab & FX panel ---------- */
+.side-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:50;writing-mode:vertical-rl;padding:16px 9px;border-radius:14px 0 0 14px;border:1px solid var(--card-border);border-right:0;background:var(--card);color:var(--text);font-weight:800;letter-spacing:.12em;cursor:pointer;box-shadow:-6px 0 18px rgba(0,0,0,.3);backdrop-filter:blur(10px);transition:.25s;font-size:.85rem}
+.side-tab:hover,.side-tab.open{padding-right:14px;background:linear-gradient(90deg,#7c5cff,#00e5ff);color:#fff}
+.fx-panel{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(370px,92vw);background:var(--card);border-left:1px solid var(--card-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:-20px 0 50px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:18px 18px 30px;display:flex;flex-direction:column;gap:12px}
+.fx-panel.open{transform:none}
+.fx-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fx-head h2{margin:0;font-size:1.15rem}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--card-border);border-radius:12px;background:var(--input-bg);cursor:pointer;font-weight:600;font-size:.95rem}
+.switch input{appearance:none;-webkit-appearance:none;width:44px;height:24px;border-radius:999px;background:rgba(128,128,128,.35);position:relative;cursor:pointer;transition:.25s;flex:0 0 auto;border:1px solid var(--card-border);margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}
+.switch input:checked{background:linear-gradient(90deg,#7c5cff,#00e5ff)}
+.switch input:checked::after{transform:translateX(20px)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx-panel h3{margin:8px 0 0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fx-panel select,.fx-panel textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:var(--input-bg);color:var(--text);font-size:.9rem;font:inherit}
+.fx-panel textarea{font:12px ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+#relayStatus{list-style:none;padding:0;margin:0;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace}
+#relayStatus li{display:flex;justify-content:space-between;gap:8px;padding:5px 6px;border-bottom:1px dashed var(--card-border)}
+#relayStatus li span:last-child{text-align:right;color:var(--muted)}
+
+/* ---------- modal, bomb, flash, toast ---------- */
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(5,8,25,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .4s}
+.backdrop.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s ease}
+.backdrop.closing{opacity:0;visibility:visible;pointer-events:none;transition:opacity .55s ease}
+.modal{width:min(580px,100%);border-radius:22px;padding:clamp(16px,3vw,26px);background:var(--card);backdrop-filter:blur(18px);border:2px solid transparent;background-image:linear-gradient(var(--card),var(--card)),linear-gradient(120deg,#7c5cff,#00e5ff,#ff4fd8);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 0 40px rgba(124,92,255,.55),0 0 90px rgba(0,229,255,.35);transform:scale(.7);transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+.backdrop.show .modal{transform:scale(1)}
+.backdrop.closing .modal{animation:modalOut .5s ease forwards}
+@keyframes modalOut{0%{transform:scale(1);opacity:1;filter:brightness(1)}40%{transform:scale(1.12);opacity:1;filter:brightness(2.2) saturate(2)}100%{transform:scale(.2);opacity:0;filter:brightness(4)}}
+.modal h3{margin:0 0 8px;font-size:1.35rem}
+#mMsg p{margin:6px 0;line-height:1.55}
+.m-stats{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.m-stats li{background:var(--input-bg);border:1px solid var(--card-border);border-radius:10px;padding:8px 10px;font-size:.8rem;color:var(--muted);word-break:break-all}
+.m-stats li b{display:block;color:var(--text);font-size:.95rem}
+.m-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.m-hint{margin:12px 0 0;font-size:.85rem;color:var(--muted);text-align:center}
+.bomb{position:fixed;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;z-index:90;background:radial-gradient(circle,#fff 0%,#ffe36e 22%,#ff7a00 48%,rgba(255,0,120,.65) 68%,transparent 100%);box-shadow:0 0 40px #ff0,0 0 120px #f0f,0 0 220px #0ff;animation:boom 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+.bomb::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 20px #0ff,0 0 40px #f0f;animation:ring 1.8s ease-out forwards}
+@keyframes boom{0%{transform:scale(.1);opacity:1}55%{transform:scale(26);opacity:.95}100%{transform:scale(44);opacity:0}}
+@keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(9);opacity:0}}
+.flash{position:fixed;inset:0;z-index:85;pointer-events:none;background:linear-gradient(120deg,rgba(124,92,255,.5),rgba(0,229,255,.5),rgba(255,79,216,.5),rgba(255,230,0,.5));background-size:300% 100%;animation:flashOut 5s ease forwards;mix-blend-mode:screen}
+[data-theme="day"] .flash{opacity:.35;mix-blend-mode:multiply}
+@keyframes flashOut{0%{opacity:0}8%{opacity:.75;background-position:0 0}35%{opacity:.35}100%{opacity:0;background-position:300% 0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:95;background:var(--card);border:1px solid var(--card-border);color:var(--text);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 0 24px rgba(124,92,255,.6);opacity:0;transition:.35s ease;pointer-events:none;max-width:min(92vw,540px);text-align:center;font-size:.92rem}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:640px){
+  .mode-row{flex-direction:column;align-items:flex-start}
+  .actions{grid-template-columns:1fr}
+  .result-title{flex-direction:column}
+  .side-tab{top:auto;bottom:18%;transform:none}
+}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg" id="bgGradient"></div>
+<div class="bg" id="bgAurora"><span></span><span></span><span></span></div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="badges"><span class="badge free">FREE</span><span class="badge">REAL FETCH · never fake codes</span><span class="badge">Night · Day · Mix FX</span></div>
+    <h1 class="title">AI Mentor · Code Extractor Genius</h1>
+    <p class="subtitle">View-Blocked Source Page Extractor — paste any link (GitHub, Netlify, Base44, Lovable.dev, any live website) and get its <b>real</b> view-page-source: copy it in one click, open it in a new tab, and download it as <code>index.html</code> — even when the site blocks right-click.</p>
+  </header>
+
+  <section class="card extractor" aria-label="Extractor">
+    <div class="mode-row">
+      <div class="seg" id="modeSeg" role="group" aria-label="Mode">
+        <button type="button" class="active" data-mode="extract">🔍 Extract</button>
+        <button type="button" data-mode="unblock">🔓 Unblock Extract</button>
+      </div>
+      <p class="mode-hint" id="modeHint">Pulls the real view-page-source of a public link, exactly as the server sends it.</p>
+    </div>
+    <form id="form" class="url-row" autocomplete="off">
+      <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste any link here — https://example.com" aria-label="Link to extract">
+      <button type="submit" class="btn primary" id="goBtn">⚡ Extract</button>
+    </form>
+    <div class="chips">
+      <button type="button" class="chip" data-fill="https://example.com">🎯 Try example.com</button>
+      <button type="button" class="chip" data-fill="https://github.com">GitHub</button>
+      <button type="button" class="chip" data-fill="https://www.netlify.com">Netlify</button>
+      <button type="button" class="chip" data-fill="https://base44.com">Base44</button>
+      <button type="button" class="chip" data-fill="https://lovable.dev">Lovable.dev</button>
+      <button type="button" class="chip" id="pasteBtn">📋 Paste</button>
+    </div>
+
+    <div class="progress" id="progressWrap" hidden>
+      <div class="progress-top"><span id="status" aria-live="polite">Ready</span><span id="pct">0%</span></div>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <pre class="log" id="log"></pre>
+      <p class="ai-line" id="aiLine">🧠 AI Mentor is ready. Send a link and I will talk you through it.</p>
+    </div>
+    <div class="error" id="errorBox" hidden></div>
+
+    <div id="resultHead" hidden>
+      <h2 class="result-title">✅ Real source extracted <span class="from">from <b id="fromHost"></b></span></h2>
+      <div class="stats" id="stats"></div>
+      <div class="actions">
+        <button class="btn primary big" id="copyBtn">📋 1 · Copy all codes (fast)</button>
+        <button class="btn big" id="openBtn">🚀 2 · Open codes in new tab</button>
+        <button class="btn" id="dlHtml">⬇️ index.html</button>
+        <button class="btn" id="dlTxt">⬇️ index.txt (Notepad)</button>
+        <button class="btn" id="previewBtn">👁️ Preview page</button>
+        <button class="btn" id="dlUnblock" hidden>⬇️ index-unblocked.html</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card viewer" id="viewerCard" hidden>
+    <div class="tabs" id="tabs" role="tablist">
+      <button type="button" class="active" data-tab="source">📄 Source</button>
+      <button type="button" data-tab="decoded">🧩 Decoded view</button>
+      <button type="button" data-tab="analysis">🔍 Analysis</button>
+      <button type="button" data-tab="assets">📦 Assets</button>
+    </div>
+    <div class="viewer-tools" id="codeTools">
+      <input id="find" type="search" placeholder="Find in code… (e.g. <script)" aria-label="Find in code">
+      <label class="mini"><input type="checkbox" id="lineNumbers" checked> Line numbers</label>
+      <button class="btn small" id="copyDecoded" hidden>📋 Copy decoded</button>
+      <span id="viewerNote"></span>
+    </div>
+    <pre id="codePre"></pre>
+    <div id="analysisPane" hidden></div>
+    <div id="assetPane" hidden></div>
+  </section>
+
+  <section class="card note" aria-label="Take note">
+    <h2>⚠️ Take note — read this first</h2>
+    <p><span class="tl">Bawal mag-hack, mag-cheat, o magnakaw ng website na hindi sa'yo.</span> This tool only reads the <b>view-page-source that the website already sends to every visitor</b> — the same thing you see with Ctrl+U or F12. It does not hack, and it cannot hack.</p>
+    <ul>
+      <li><b>No hacking.</b> There is no password cracking, no login bypass, no server access. Only the public HTML that anyone can already see.</li>
+      <li><b>No cheating, no stealing.</b> Use the codes to learn, to check your own site, or with the owner's permission. Copying a whole site that is not yours is stealing — don't.</li>
+      <li><b>Privacy stays private.</b> Links that are truly blocked — login-only, paid, or protected by real access controls — are blocked for a reason. The extractor has no account and no keys, so it only ever sees what an anonymous visitor sees.</li>
+      <li><b>No fake codes, ever.</b> If a page cannot be fetched you get an honest “Sorry, the view page source is not available” — nothing is invented.</li>
+      <li><b>Your link travels.</b> The link you paste is sent to the free public relay that fetches it. Don't paste private links that contain passwords or tokens.</li>
+      <li><b>No real money.</b> The “Mr. Beast” line in the voice is a joke. Nobody pays you pounds of dollars — the only prize here is the source code.</li>
+    </ul>
+  </section>
+
+  <section class="card note" aria-label="How it works">
+    <h2>🧠 How it really works (no fake, no hack)</h2>
+    <p>Browsers never let a web page read another site's source directly (that rule is called CORS). So the extractor first tries a <b>direct fetch</b>, then routes your link through <b>free public relays</b> (AllOrigins, CodeTabs, cors.lol and others) until one answers. The progress bar is real: every percent is tied to an actual connection or to bytes that really arrived.</p>
+    <p>JavaScript apps (sites built with Lovable, Base44, v0, Bolt, React) keep most of their code in <code>.js</code> bundles, so the raw HTML looks small. Open the <b>Assets</b> tab after extracting to fetch those bundles one by one.</p>
+    <p>Remember: the most reliable extractor is your own browser. <b>F12 → Elements / Sources</b>, or menu → More tools → View source, always shows the real code — no website can hide that.</p>
+  </section>
+
+  <footer>AI Mentor · Code Extractor Genius — a single static page: no build, no account, no tracking. Your settings stay in this browser. 🎄 Merry Christmas &amp; Happy Advanced New Year 2027! 🎆</footer>
+</div>
+
+<button class="side-tab" id="fxTab" aria-label="Open effects panel" aria-expanded="false">✨ FX · MIX</button>
+<aside class="fx-panel" id="fxPanel" aria-label="Effects and settings">
+  <div class="fx-head"><h2>✨ Mix your animations</h2><button class="btn small" id="fxClose" aria-label="Close panel">✕</button></div>
+  <div class="seg" id="themeSeg"><button type="button" data-theme="night">🌙 Night</button><button type="button" data-theme="day">☀️ Day</button></div>
+  <label class="switch"><span>✨ Sparkles animation</span><input type="checkbox" data-fx="sparkles"></label>
+  <label class="switch"><span>🌈 Rainbow glitter gradient</span><input type="checkbox" data-fx="glitter"></label>
+  <label class="switch"><span>🌌 Aurora Borealis</span><input type="checkbox" data-fx="aurora"></label>
+  <label class="switch"><span>🎆 Fireworks (ambient)</span><input type="checkbox" data-fx="fireworks"></label>
+  <label class="switch"><span>⚡ Electric shock mouse trail</span><input type="checkbox" data-fx="electric"></label>
+  <label class="switch"><span>💡 Neon glow</span><input type="checkbox" data-fx="neon"></label>
+  <div class="row2"><button class="btn" id="mixAll">🌈 Mix ALL on</button><button class="btn" id="allOff">🔌 All off</button></div>
+  <h3>Voice &amp; sound</h3>
+  <label class="switch"><span>🔊 Sound effects</span><input type="checkbox" data-fx="sound"></label>
+  <label class="switch"><span>🗣️ AI voice (browser speech)</span><input type="checkbox" data-fx="voice"></label>
+  <h3>After extraction</h3>
+  <select id="autoDl"><option value="both">Auto-download index.html + index.txt</option><option value="html">Auto-download index.html only</option><option value="none">No auto-download</option></select>
+  <h3>Routes (real check)</h3>
+  <button class="btn" id="testRelays">🧪 Test relays now</button>
+  <p class="hint">Each route is a free public relay that fetches the link for you. The test shows which ones answer from your network and puts the fastest first. It can take up to a minute.</p>
+  <ul id="relayStatus"></ul>
+  <h3>Advanced · your own relay</h3>
+  <textarea id="customRelays" rows="3" placeholder="https://my-relay.example/?url={url}"></textarea>
+  <p class="hint">One per line. <code>{url}</code> = encoded link, <code>{raw}</code> = plain link. Add “|json” at the end if the relay wraps the page in JSON.</p>
+</aside>
+
+<div class="backdrop" id="backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle">🎉 Full codes copied!</h3>
+    <div id="mMsg"></div>
+    <ul class="m-stats" id="mStats"></ul>
+    <div class="m-actions">
+      <button class="btn primary" id="mCopy">📋 Copy again</button>
+      <button class="btn" id="mHtml">⬇️ index.html</button>
+      <button class="btn" id="mTxt">⬇️ index.txt</button>
+      <button class="btn" id="mPreview">👁️ Preview</button>
+    </div>
+    <p class="m-hint">💡 Click <b>outside</b> this box to close it — 💥 boom!</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const now = () => performance.now();
+const fmtBytes = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+const fmtInt = (n) => Number(n).toLocaleString('en-US');
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const rnd = (n) => Math.random() * n;
+
+/* =========================================================
+   Settings (persisted in this browser)
+   ========================================================= */
+const KEY = 'ai-mentor-extractor-v1';
+const FX_KEYS = ['sparkles', 'glitter', 'aurora', 'fireworks', 'electric', 'neon', 'sound', 'voice'];
+const DEFAULTS = { theme: 'night', sparkles: true, glitter: true, aurora: true, fireworks: true, electric: true, neon: true, sound: true, voice: true, autoDownload: 'both', customRelays: '', relayOrder: '', lastGood: '' };
+let settings = Object.assign({}, DEFAULTS);
+let hadSaved = false;
+try { const raw = localStorage.getItem(KEY); hadSaved = !!raw; if (raw) Object.assign(settings, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
+if (!hadSaved && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  settings.sparkles = settings.glitter = settings.aurora = settings.fireworks = settings.electric = settings.neon = false;
+}
+function saveSettings() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } }
+function applySettings() {
+  document.documentElement.setAttribute('data-theme', settings.theme === 'day' ? 'day' : 'night');
+  FX_KEYS.forEach((k) => document.body.classList.toggle('fx-' + k, !!settings[k]));
+  $$('.switch input[data-fx]').forEach((cb) => { cb.checked = !!settings[cb.dataset.fx]; });
+  $$('#themeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.theme === settings.theme));
+  const dl = $('#autoDl'); if (dl) dl.value = settings.autoDownload;
+  const cr = $('#customRelays'); if (cr) cr.value = settings.customRelays || '';
+}
+
+/* =========================================================
+   Sound effects (synthesised with Web Audio - no files)
+   ========================================================= */
+const Sfx = {
+  ctx: null, noiseBuf: null,
+  ensure() {
+    if (!settings.sound) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { this.ctx = new AC(); } catch (e) { return null; }
+    }
+    if (this.ctx.state === 'suspended') { this.ctx.resume().catch(() => {}); }
+    return this.ctx;
+  },
+  noise() {
+    if (this.noiseBuf) return this.noiseBuf;
+    const ctx = this.ctx, len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noiseBuf = buf; return buf;
+  },
+  tone(freq, dur, type, vol, delay, slideTo) {
+    const ctx = this.ensure(); if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+  },
+  burst(dur, vol, fromFreq, toFreq, delay, type) {
+    const ctx = this.ensure(); if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0), src = ctx.createBufferSource(); src.buffer = this.noise();
+    const f = ctx.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.setValueAtTime(fromFreq, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, toFreq), t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t); src.stop(t + dur + 0.05);
+  },
+  click() { this.tone(700, 0.07, 'triangle', 0.08, 0, 1100); },
+  whoosh() { this.burst(0.5, 0.12, 300, 4000, 0, 'bandpass'); this.tone(220, 0.45, 'sine', 0.06, 0, 880); },
+  success() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.12, i * 0.09)); this.tone(1568, 0.5, 'sine', 0.08, 0.4); },
+  error() { this.tone(220, 0.35, 'sawtooth', 0.07, 0, 110); this.tone(165, 0.5, 'sawtooth', 0.06, 0.25, 82); },
+  pop() { this.tone(400, 0.12, 'sine', 0.14, 0, 1200); this.burst(0.08, 0.1, 5000, 1000); },
+  explosion() {
+    this.burst(1.6, 0.5, 1800, 40, 0);
+    this.tone(90, 1.2, 'sine', 0.4, 0, 28);
+    this.burst(0.25, 0.3, 6000, 1500, 0, 'highpass');
+    for (let i = 0; i < 14; i++) this.burst(0.05 + Math.random() * 0.06, 0.12, 3000 + Math.random() * 5000, 800, 0.3 + Math.random() * 3.2, 'bandpass');
+  }
+};
+
+/* =========================================================
+   AI voice (browser speech synthesis) + the mentor's lines
+   ========================================================= */
+const speakSize = (n) => n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024) + ' kilobytes' : (n / 1048576).toFixed(1) + ' megabytes';
+const LINES = {
+  send: (host) => 'Link received! A I Mentor, Code Extractor Genius, is extracting the view page source of ' + host.replace(/\./g, ' dot ') + '. Please wait.',
+  done: (bytes, copied, dl) => 'Extraction complete! ' + (copied ? 'All ' + speakSize(bytes) + ' of full codes are copied to your clipboard. ' : 'Your full codes are ready. ') + (dl === 'none' ? '' : 'Index dot H T M L is downloading. ') + 'You are a genius, like a Mister Beast challenge! Merry Christmas, and happy advanced New Year, twenty twenty seven!',
+  copy: () => 'All codes copied! Nothing missing, genius!',
+  download: (f) => f + ' downloaded!',
+  error: () => 'Sorry. The view page source is not available for this link. Nothing was made up.',
+  boom: () => 'Boom! Codes are ready, genius!',
+  testOk: (n) => (n === 1 ? 'One route is working.' : n + ' routes are working.') + ' Fastest first.',
+  testFail: () => 'No public route answered right now. Try again later, or add your own relay.'
+};
+const Voice = {
+  voice: null,
+  pick() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+    if (!vs.length) return null;
+    const pref = ['Google US English', 'Google UK English Female', 'Samantha', 'Zira', 'Aria', 'Jenny', 'Google', 'Female'];
+    for (const p of pref) { const v = vs.find((x) => x.name.includes(p)); if (v) return (this.voice = v); }
+    return (this.voice = vs[0]);
+  },
+  say(text) {
+    const el = $('#aiLine'); if (el) el.textContent = '🧠 ' + text;
+    if (!settings.voice || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05; u.pitch = 1.1; u.volume = 1;
+      const v = this.voice && /^en/i.test(this.voice.lang) ? this.voice : this.pick();
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { /* speech not available */ }
+  }
+};
+if ('speechSynthesis' in window) { Voice.pick(); speechSynthesis.addEventListener('voiceschanged', () => Voice.pick()); }
+
+/* =========================================================
+   FX engine: one canvas for sparkles, glitter, fireworks, electric trail
+   ========================================================= */
+const FX = {
+  c: null, x: null, w: 0, h: 0, dpr: 1,
+  parts: [], rockets: [], sparks: [], glitter: [], trail: [],
+  pointer: { x: -999, y: -999, on: false },
+  last: 0, lastRocket: 0, showUntil: 0, hue: 0,
+  init() {
+    this.c = $('#fxCanvas'); if (!this.c) return;
+    this.x = this.c.getContext('2d');
+    const rs = () => {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = window.innerWidth; this.h = window.innerHeight;
+      this.c.width = Math.floor(this.w * this.dpr); this.c.height = Math.floor(this.h * this.dpr);
+      this.x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    };
+    rs(); window.addEventListener('resize', rs);
+    window.addEventListener('pointermove', (e) => {
+      this.pointer.x = e.clientX; this.pointer.y = e.clientY; this.pointer.on = true;
+      if (settings.electric) { this.trail.push({ x: e.clientX, y: e.clientY, t: now() }); if (this.trail.length > 14) this.trail.shift(); }
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { this.pointer.on = false; });
+    window.addEventListener('pointerdown', (e) => { if (settings.electric) { this.burst(e.clientX, e.clientY, 22, 'bolt', this.hue); Sfx.pop(); } }, { passive: true });
+    requestAnimationFrame((t) => this.loop(t));
+  },
+  loop(t) {
+    requestAnimationFrame((tt) => this.loop(tt));
+    const dt = Math.min(0.05, (t - this.last) / 1000) || 0.016; this.last = t;
+    if (document.hidden) return;
+    this.update(dt, t); this.draw(t);
+  },
+  update(dt, t) {
+    if (settings.sparkles) {
+      if (this.sparks.length < 90 && Math.random() < 0.5) this.sparks.push({ x: rnd(this.w), y: rnd(this.h), r: 0.8 + rnd(2.4), life: 0, max: 1.2 + rnd(2.5), hue: rnd(360), vx: (Math.random() - 0.5) * 12, vy: -6 - rnd(20), ph: rnd(6) });
+      for (let i = this.sparks.length - 1; i >= 0; i--) { const p = this.sparks[i]; p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life > p.max || p.y < -10) this.sparks.splice(i, 1); }
+    } else if (this.sparks.length) this.sparks.length = 0;
+    if (settings.glitter) {
+      while (this.glitter.length < 170) this.glitter.push({ x: rnd(this.w), y: rnd(this.h), r: 0.6 + rnd(1.6), ph: rnd(6), sp: 1 + rnd(3) });
+    } else if (this.glitter.length) this.glitter.length = 0;
+    const show = t < this.showUntil;
+    if (settings.fireworks || show) {
+      const gap = show ? 320 : 1700;
+      if (t - this.lastRocket > gap) { this.lastRocket = t; this.rocket(show ? 0.15 + rnd(0.7) : Math.random()); }
+    }
+    for (let i = this.rockets.length - 1; i >= 0; i--) {
+      const r = this.rockets[i]; r.vy += 420 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.life += dt;
+      if (r.vy > -60 || r.life > 2.4) { this.rockets.splice(i, 1); this.burst(r.x, r.y, 70 + Math.floor(rnd(60)), 'fw', r.hue); Sfx.pop(); }
+    }
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const p = this.parts[i]; p.life -= dt; if (p.life <= 0) { this.parts.splice(i, 1); continue; }
+      p.vy += (p.type === 'fw' ? 160 : 300) * dt; p.vx *= 1 - 1.3 * dt; p.vy *= 1 - 0.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    if (this.parts.length > 1600) this.parts.splice(0, this.parts.length - 1600);
+    const cut = now() - 420;
+    while (this.trail.length && this.trail[0].t < cut) this.trail.shift();
+    this.hue = ((t / 1000) * 90) % 360;
+  },
+  draw(t) {
+    const x = this.x; if (!x) return;
+    const w = this.w, h = this.h, sec = t / 1000, dark = settings.theme !== 'day';
+    x.clearRect(0, 0, w, h);
+    x.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+    if (this.glitter.length) {
+      for (const g of this.glitter) { const a = 0.25 + 0.75 * Math.abs(Math.sin(sec * g.sp + g.ph)); x.fillStyle = 'hsla(' + ((this.hue + g.ph * 57) % 360) + ',100%,70%,' + (a * (dark ? 0.9 : 0.7)) + ')'; x.beginPath(); x.arc(g.x, g.y, g.r, 0, 6.283); x.fill(); }
+    }
+    if (this.sparks.length) {
+      for (const p of this.sparks) { const k = p.life / p.max; const a = Math.max(0, Math.sin(k * Math.PI) * (0.6 + 0.4 * Math.sin(sec * 8 + p.ph))); x.fillStyle = 'hsla(' + p.hue + ',100%,75%,' + a + ')'; x.shadowColor = x.fillStyle; x.shadowBlur = 10; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
+      x.shadowBlur = 0;
+    }
+    for (const r of this.rockets) { x.fillStyle = 'hsla(' + r.hue + ',100%,80%,0.9)'; x.shadowColor = x.fillStyle; x.shadowBlur = 14; x.beginPath(); x.arc(r.x, r.y, 2.4, 0, 6.283); x.fill(); }
+    x.shadowBlur = 0;
+    for (const p of this.parts) {
+      const a = Math.max(0, Math.min(1, p.life / p.max)); const col = 'hsla(' + p.hue + ',100%,65%,' + a + ')';
+      if (p.type === 'bolt') { x.strokeStyle = col; x.lineWidth = 1.6; x.shadowColor = col; x.shadowBlur = 10; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04); x.stroke(); }
+      else { x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 8; x.beginPath(); x.arc(p.x, p.y, p.size * (0.5 + a * 0.5), 0, 6.283); x.fill(); }
+    }
+    x.shadowBlur = 0;
+    if (settings.electric && this.pointer.on && this.trail.length > 1) this.drawTrail(x);
+    x.globalCompositeOperation = 'source-over';
+  },
+  drawTrail(x) {
+    const tn = now(), pts = this.trail;
+    for (let s = 1; s < pts.length; s++) {
+      const a = pts[s - 1], b = pts[s], age = (tn - b.t) / 420; if (age >= 1) continue;
+      const alpha = (1 - age) * 0.9, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      const col = 'hsla(' + ((this.hue + s * 22) % 360) + ',100%,65%,' + alpha + ')';
+      x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.lineWidth = 2.2;
+      x.beginPath(); x.moveTo(a.x, a.y);
+      for (let i = 1; i < 6; i++) { const f = i / 6, j = (Math.random() - 0.5) * 14; x.lineTo(a.x + dx * f + nx * j, a.y + dy * f + ny * j); }
+      x.lineTo(b.x, b.y); x.stroke();
+      if (Math.random() < 0.35) { const f = Math.random(), j = (Math.random() - 0.5) * 14, bx = a.x + dx * f + nx * j, by = a.y + dy * f + ny * j; x.lineWidth = 1; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + (Math.random() - 0.5) * 40, by + (Math.random() - 0.5) * 40); x.stroke(); }
+    }
+    const g = x.createRadialGradient(this.pointer.x, this.pointer.y, 0, this.pointer.x, this.pointer.y, 26);
+    g.addColorStop(0, 'hsla(' + this.hue + ',100%,70%,0.55)'); g.addColorStop(1, 'hsla(0,0%,50%,0)');
+    x.shadowBlur = 0; x.fillStyle = g; x.beginPath(); x.arc(this.pointer.x, this.pointer.y, 26, 0, 6.283); x.fill();
+  },
+  burst(cx, cy, n, type, hue) {
+    for (let i = 0; i < n; i++) { const ang = rnd(6.283), sp = type === 'bolt' ? 180 + rnd(320) : 60 + rnd(260); this.parts.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.9 + rnd(1.3), max: 2.2, hue: (hue || 0) + (Math.random() - 0.5) * 70, size: 1.2 + rnd(2.2), type }); }
+  },
+  rocket(fx) { this.rockets.push({ x: this.w * (0.08 + fx * 0.84), y: this.h + 10, vx: (Math.random() - 0.5) * 60, vy: -(this.h * 0.55 + rnd(this.h * 0.35)), hue: rnd(360), life: 0 }); },
+  show(ms) { this.showUntil = Math.max(this.showUntil, now() + ms); this.lastRocket = 0; }
+};
+
+/* =========================================================
+   Relays: free public routes + your own custom ones
+   ========================================================= */
+const RELAYS = [
+  { id: 'direct', name: 'Direct', kind: 'raw', build: (u) => u, timeout: 9000, note: 'only when the site allows CORS' },
+  { id: 'allorigins', name: 'AllOrigins', kind: 'raw', build: (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), timeout: 15000 },
+  { id: 'codetabs', name: 'CodeTabs', kind: 'raw', build: (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u), timeout: 15000 },
+  { id: 'corslol', name: 'cors.lol', kind: 'raw', build: (u) => 'https://api.cors.lol/?url=' + encodeURIComponent(u), timeout: 15000 },
+  { id: 'everyorigin', name: 'EveryOrigin', kind: 'json', build: (u) => 'https://everyorigin.jwvbremen.nl/get?url=' + encodeURIComponent(u), timeout: 15000 },
+  { id: 'cfworker', name: 'CF Worker', kind: 'raw', build: (u) => 'https://test.cors.workers.dev/?' + u, timeout: 15000 },
+  { id: 'corsfix', name: 'Corsfix', kind: 'raw', build: (u) => 'https://proxy.corsfix.com/?' + u, timeout: 15000, note: 'localhost pages only' },
+  { id: 'allorigins-json', name: 'AllOrigins JSON', kind: 'json', build: (u) => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u), timeout: 15000 }
+];
+function buildRelayList() {
+  const customs = String(settings.customRelays || '').split('\n').map((s) => s.trim()).filter(Boolean).map((tpl, i) => {
+    const json = /\|json\s*$/.test(tpl), t = tpl.replace(/\|json\s*$/, '').trim();
+    return { id: 'custom-' + i, name: 'Custom ' + (i + 1), kind: json ? 'json' : 'raw', timeout: 25000, build: (u) => t.replace(/\{url\}/g, encodeURIComponent(u)).replace(/\{raw\}/g, u) };
+  });
+  let order = []; try { order = JSON.parse(settings.relayOrder || '[]') || []; } catch (e) { order = []; }
+  const base = customs.concat(RELAYS.filter((r) => r.id !== 'direct'));
+  const rank = (r, i) => (settings.lastGood && r.id === settings.lastGood ? -1000 : 0) + (order.indexOf(r.id) >= 0 ? order.indexOf(r.id) : 1000 + i);
+  const sorted = base.map((r, i) => ({ r, i })).sort((a, b) => rank(a.r, a.i) - rank(b.r, b.i)).map((o) => o.r);
+  return [RELAYS[0]].concat(sorted);
+}
+
+/* =========================================================
+   Fetch engine with real progress (phases + bytes)
+   ========================================================= */
+async function fetchViaRelay(relay, url, onEvent, outer) {
+  const target = relay.build(url), ctrl = new AbortController();
+  let timer = null;
+  const arm = (ms, why) => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(new DOMException(why, 'AbortError')), ms); };
+  const onOuterAbort = () => ctrl.abort(new DOMException('cancelled', 'AbortError'));
+  outer.signal.addEventListener('abort', onOuterAbort, { once: true });
+  const t0 = now();
+  try {
+    arm(relay.timeout || 15000, 'timed out waiting for a response');
+    const res = await fetch(target, { signal: ctrl.signal, cache: 'no-store', credentials: 'omit' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const contentType = res.headers.get('content-type') || '', contentLength = Number(res.headers.get('content-length')) || 0;
+    onEvent({ type: 'headers', contentType, contentLength, ms: now() - t0 });
+    const chunks = []; let received = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        arm(30000, 'timed out while reading the page');
+        const step = await reader.read(); if (step.done) break;
+        if (step.value && step.value.length) { chunks.push(step.value); received += step.value.length; onEvent({ type: 'chunk', received, contentLength, ms: now() - t0 }); }
+      }
+    } else { const buf = new Uint8Array(await res.arrayBuffer()); chunks.push(buf); received = buf.length; }
+    const all = new Uint8Array(received); let off = 0;
+    for (const c of chunks) { all.set(c, off); off += c.length; }
+    return { bytes: all, contentType, ms: now() - t0 };
+  } finally { clearTimeout(timer); outer.signal.removeEventListener('abort', onOuterAbort); }
+}
+function detectCharset(bytes, contentType, preferMeta) {
+  const fromHeader = (/charset\s*=\s*"?([\w\-]+)"/i.exec(contentType || '') || [])[1] || '';
+  let fromMeta = '';
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 6000)));
+  let m = /<meta[^>]+charset\s*=\s*["']?([\w\-]+)/i.exec(head);
+  if (!m) m = /<meta[^>]+content\s*=\s*"[^"]*charset\s*=\s*([\w\-]+)/i.exec(head);
+  if (m) fromMeta = m[1];
+  if (bytes.length > 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) return 'utf-16le';
+  if (bytes.length > 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) return 'utf-16be';
+  const a = preferMeta ? fromMeta : fromHeader, b = preferMeta ? fromHeader : fromMeta;
+  return (a || b || 'utf-8').toLowerCase();
+}
+function decodeBytes(bytes, charset) {
+  const tryDec = (label, fatal) => { try { return new TextDecoder(label, { fatal: !!fatal }).decode(bytes); } catch (e) { return null; } };
+  if (!charset || /^(utf-?8|us-ascii|ascii)$/i.test(charset)) {
+    const strict = tryDec('utf-8', true); if (strict !== null) return strict;
+    return tryDec('windows-1252', false) || tryDec('utf-8', false) || '';
+  }
+  return tryDec(charset, false) || tryDec('utf-8', false) || '';
+}
+function describeError(e) {
+  if (!e) return 'unknown error';
+  if (e.name === 'AbortError') return /timeout|timed out/i.test(String(e.message)) ? 'timed out' : 'cancelled';
+  if (e.name === 'TypeError') return 'blocked by browser CORS / network';
+  return String(e.message || e);
+}
+async function fetchText(url, timeout) {
+  const outer = new AbortController(); const reasons = [];
+  for (const r of buildRelayList()) {
+    try {
+      const res = await fetchViaRelay(Object.assign({}, r, { timeout: timeout || 10000 }), url, () => {}, outer);
+      let text;
+      if (r.kind === 'json') { const j = JSON.parse(decodeBytes(res.bytes, 'utf-8')); if (!j || typeof j.contents !== 'string') throw new Error('relay returned no content'); text = j.contents; }
+      else text = decodeBytes(res.bytes, detectCharset(res.bytes, res.contentType, r.id !== 'direct'));
+      if (text) return { text, relay: r.name };
+    } catch (e) { reasons.push(r.name + ': ' + describeError(e)); }
+  }
+  throw new Error(reasons.join(' · ') || 'no route answered');
+}
+
+/* =========================================================
+   The extraction run
+   ========================================================= */
+const run = { id: 0, controller: null, text: '', unblocked: '', bytes: 0, charset: '', relay: '', relayId: '', url: '', host: '', ms: 0, mode: 'extract', analysis: null, fetched: {} };
+const ui = { bar: null, fill: null, pct: null, status: null, log: null };
+function setProgress(p, text) {
+  p = Math.max(0, Math.min(100, p));
+  ui.fill.style.width = p.toFixed(1) + '%'; ui.pct.textContent = Math.round(p) + '%';
+  if (text) ui.status.textContent = text;
+}
+function logLine(s) { ui.log.textContent += s + '\n'; ui.log.scrollTop = ui.log.scrollHeight; }
+function normalizeUrl(input) {
+  let s = String(input || '').trim();
+  if (!s) return { error: 'Paste a link first — or tap “Try example.com”.' };
+  s = s.replace(/^view-source:/i, '').trim();
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+  let u; try { u = new URL(s); } catch (e) { return { error: 'That does not look like a valid link. Example: https://example.com' }; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return { error: 'Only http:// and https:// links can be extracted.' };
+  if (!u.hostname) return { error: 'That link has no website name in it.' };
+  return { url: u.href, host: u.hostname };
+}
+function setBusy(b) {
+  $('#goBtn').disabled = b; $('#goBtn').textContent = b ? '⏳ Extracting…' : '⚡ Extract';
+  $$('.chip').forEach((c) => { c.disabled = b; });
+  ui.bar.classList.toggle('busy', b);
+  if (b) { ui.bar.classList.remove('error'); $('#progressWrap').hidden = false; ui.log.textContent = ''; setProgress(0, 'Starting…'); }
+}
+function resetResultUI() {
+  $('#resultHead').hidden = true; $('#viewerCard').hidden = true; $('#errorBox').hidden = true;
+  $('#dlUnblock').hidden = true; $('#previewBtn').textContent = run.mode === 'unblock' ? '👁️ Preview unblocked page' : '👁️ Preview page';
+  $('#codePre').innerHTML = ''; $('#analysisPane').innerHTML = ''; $('#assetPane').innerHTML = ''; $('#find').value = '';
+}
+async function extract(inputUrl, mode) {
+  const n = normalizeUrl(inputUrl);
+  if (n.error) { showError(n.error, []); Sfx.error(); return; }
+  if (run.controller) run.controller.abort();
+  const id = ++run.id, controller = new AbortController();
+  run.controller = controller; run.mode = mode; run.url = n.url; run.host = n.host;
+  run.text = ''; run.unblocked = ''; run.analysis = null; run.fetched = {}; run.bytes = 0;
+  resetResultUI(); setBusy(true);
+  const relays = buildRelayList(), weights = relays.map((r) => (r.id === 'direct' ? 0.35 : 1)), sumW = weights.reduce((a, b) => a + b, 0);
+  let cursor = 6;
+  setProgress(2, 'AI Mentor is validating your link…');
+  logLine('🔗 ' + n.url);
+  logLine('🧠 Mode: ' + (mode === 'unblock' ? 'Unblock Extract' : 'Extract') + ' · ' + relays.length + ' route(s) ready');
+  if (mode === 'unblock') logLine('🔓 Unblock mode: right-click / view-source blocks will be removed from the preview copy. The original source is kept untouched.');
+  Voice.say(LINES.send(n.host)); Sfx.whoosh();
+  let ok = false; const reasons = [];
+  for (let i = 0; i < relays.length; i++) {
+    if (id !== run.id) return;
+    const relay = relays[i], slice = 85 * weights[i] / sumW, start = cursor, end = start + slice; cursor = end;
+    setProgress(start, 'Connecting via ' + relay.name + '…'); logLine('➜ ' + relay.name + (relay.note ? ' (' + relay.note + ')' : '') + ' — connecting…');
+    try {
+      const result = await fetchViaRelay(relay, n.url, (ev) => {
+        if (id !== run.id) return;
+        if (ev.type === 'headers') { logLine('  ✓ answered in ' + ev.ms.toFixed(0) + ' ms · ' + (ev.contentType || 'unknown type') + (ev.contentLength ? ' · ' + fmtBytes(ev.contentLength) : '')); setProgress(start + slice * 0.35, 'Downloading source via ' + relay.name + '…'); }
+        else { const f = ev.contentLength > 0 ? Math.min(1, ev.received / ev.contentLength) : 1 - Math.exp(-ev.received / 250000); setProgress(start + slice * (0.35 + 0.62 * f), 'Downloading source via ' + relay.name + '… ' + fmtBytes(ev.received)); }
+      }, controller);
+      if (id !== run.id) return;
+      let text, charset, bytes;
+      if (relay.kind === 'json') {
+        let j; try { j = JSON.parse(decodeBytes(result.bytes, 'utf-8')); } catch (e) { throw new Error('relay returned invalid JSON'); }
+        const code = j && j.status && j.status.http_code;
+        if (j && typeof j.contents !== 'string') throw new Error('relay returned no content');
+        if (code && code >= 400) throw new Error('HTTP ' + code + ' from the site');
+        text = j.contents; charset = 'UTF-8'; bytes = new TextEncoder().encode(text).length;
+      } else { charset = detectCharset(result.bytes, result.contentType, relay.id !== 'direct'); text = decodeBytes(result.bytes, charset); bytes = result.bytes.length; }
+      if (!text || !text.trim()) throw new Error('empty answer');
+      run.text = text; run.bytes = bytes; run.charset = charset; run.relay = relay.name; run.relayId = relay.id; run.ms = result.ms;
+      ok = true; break;
+    } catch (e) {
+      if (id !== run.id) return;
+      const why = describeError(e); reasons.push(relay.name + ': ' + why); logLine('  ✗ ' + why); setProgress(end, 'Switching route…');
+    }
+  }
+  if (id !== run.id) return;
+  if (!ok) { fail(reasons); return; }
+  setProgress(100, '✅ Extracted ' + fmtBytes(run.bytes) + ' of real source via ' + run.relay + ' in ' + (run.ms / 1000).toFixed(1) + ' s');
+  logLine('✅ DONE · ' + fmtBytes(run.bytes) + ' · ' + fmtInt(run.text.split('\n').length) + ' lines · charset ' + run.charset + ' · ' + (run.ms / 1000).toFixed(1) + ' s');
+  settings.lastGood = run.relayId; saveSettings();
+  await onExtracted();
+}
+function fail(reasons) {
+  setBusy(false); ui.bar.classList.add('error'); ui.pct.textContent = '✗';
+  ui.status.textContent = '❌ Sorry, the view page source is not available for this link.';
+  showError('Sorry, the view page source is not available for this link. <b>No codes were made up</b> — this tool only shows real source, never fake codes.', [
+    'The page is private or login-only — that is blocked for privacy, and it stays blocked.',
+    'The site refuses public relays (Cloudflare or bot protection) or the link is down.',
+    'The free public relays are busy right now — try again in a minute.'
+  ], reasons);
+  Voice.say(LINES.error()); Sfx.error();
+}
+function showError(title, causes, reasons) {
+  const box = $('#errorBox');
+  let html = '<b>' + escapeHtml(title) + '</b>';
+  if (causes && causes.length) html += '<p>Why this can happen:</p><ul>' + causes.map((c) => '<li>' + escapeHtml(c) + '</li>').join('') + '</ul>';
+  if (reasons && reasons.length) html += '<p>What was tried:</p><ul>' + reasons.map((r) => '<li>' + escapeHtml(r) + '</li>').join('') + '</ul>';
+  html += '<p><b>Try:</b> ① Extract again · ② open the <b>✨ FX</b> side bar → <b>Test relays now</b> to see which routes work on your network · ③ add your own relay under Advanced · ④ in your browser press <b>F12 → Elements / Sources</b> — that always shows the real code.</p>';
+  box.innerHTML = html; box.hidden = false;
+}
+
+/* =========================================================
+   Analysis: counts, encoded / hidden content, blockers, assets
+   ========================================================= */
+function analyze(text, url) {
+  const count = (re) => (text.match(re) || []).length;
+  let base = null; try { base = new URL(url); } catch (e) { base = null; }
+  const abs = (src) => { if (!base) return src; try { return new URL(src, base.href).href; } catch (e) { return src; } };
+  const assets = [];
+  const re = /<(script|link|img|iframe|source|video|audio)\b([^>]*)>/gi; let m;
+  while ((m = re.exec(text)) && assets.length < 500) {
+    const tag = m[1].toLowerCase(), attrs = m[2];
+    const src = /\bsrc\s*=\s*["']?([^"'\s>]+)/i.exec(attrs), href = /\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(attrs), rel = /\brel\s*=\s*["']?([^"'\s>]+)/i.exec(attrs);
+    const u = src ? src[1] : (href ? href[1] : '');
+    if (!u || /^(data:|javascript:|mailto:|#)/i.test(u)) continue;
+    let type = tag;
+    if (tag === 'link') type = /stylesheet/i.test(rel ? rel[1] : '') ? 'css' : 'link';
+    else if (tag === 'script') type = 'js';
+    else if (tag === 'img') type = 'image';
+    else if (tag === 'source') type = 'media';
+    assets.push({ type, url: abs(u), raw: u });
+  }
+  const findings = [];
+  const add = (label, n) => { if (n) findings.push({ label, n }); };
+  add('HTML entities (&amp; &#123;)', count(/&#x?[0-9a-f]+;|&[a-z]+;/gi));
+  add('\\uXXXX escapes', count(/\\u[0-9a-fA-F]{4}/g));
+  add('\\xXX escapes', count(/\\x[0-9a-fA-F]{2}/g));
+  add('base64 data: URIs', count(/data:[\w.+-]+;base64,[A-Za-z0-9+/=]{24,}/g));
+  add('eval( ) calls', count(/\beval\s*\(/g));
+  add('atob( ) calls', count(/\batob\s*\(/g));
+  add('fromCharCode( ) calls', count(/fromCharCode\s*\(/g));
+  add('document.write( ) calls', count(/document\.write\s*\(/g));
+  add('inline <script> blocks', count(/<script\b(?![^>]*\bsrc=)[^>]*>/gi));
+  add('external <script src> files', count(/<script\b[^>]*\bsrc=/gi));
+  const bodyText = text.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const jsFiles = assets.filter((a) => a.type === 'js').length;
+  const isApp = bodyText.length < 200 && jsFiles > 0 && /\bid=["']?(root|app|__next|__nuxt|q-app|___gatsby)["']?/i.test(text);
+  return {
+    assets, findings, isApp, bodyTextLen: bodyText.length, blockers: detectBlockers(text),
+    counts: { scripts: count(/<script\b/gi), styles: count(/<style\b/gi), links: count(/<link\b/gi), imgs: count(/<img\b/gi), iframes: count(/<iframe\b/gi), forms: count(/<form\b/gi) }
+  };
+}
+function detectBlockers(text) {
+  const checks = [
+    ['Right-click disabled (contextmenu)', /oncontextmenu\s*=|addEventListener\s*\(\s*["']contextmenu["']/i],
+    ['Text selection blocked (selectstart / user-select)', /onselectstart\s*=|addEventListener\s*\(\s*["']selectstart["']|user-select\s*:\s*none/i],
+    ['Dragging blocked (dragstart)', /ondragstart\s*=|addEventListener\s*\(\s*["']dragstart["']/i],
+    ['Copy / cut / paste blocked', /addEventListener\s*\(\s*["'](?:copy|cut|paste)["']|oncopy\s*=|oncut\s*=|onpaste\s*=/i],
+    ['DevTools shortcuts blocked (F12, Ctrl+U, Ctrl+Shift+I)', /keyCode\s*={2,3}\s*123|which\s*={2,3}\s*123|key\s*={2,3}\s*["']F12["']|(ctrlKey|metaKey)[\s\S]{0,60}(keyCode\s*={2,3}\s*(85|73|74|67|83)|["'](?:KeyU|KeyI|KeyJ|KeyC|KeyS)["'])|case\s+123\s*:/i],
+    ['Keyboard listeners that call preventDefault', /addEventListener\s*\(\s*["']keydown["'][\s\S]{0,200}preventDefault/i]
+  ];
+  return checks.filter((c) => c[1].test(text)).map((c) => c[0]);
+}
+function decodeEntities(s) { const t = document.createElement('textarea'); const lead = s.charCodeAt(0) === 10 ? '\n' : ''; t.innerHTML = s; return lead + t.value; }
+function decodeEscapes(s) {
+  return s.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/g, (m, a, b, c) => { try { return String.fromCodePoint(parseInt(a || b || c, 16)); } catch (e) { return m; } });
+}
+
+/* =========================================================
+   Unblock: remove client-side right-click / view-source blocks from a COPY
+   ========================================================= */
+const UNBLOCK_SCRIPT = '<script>(function(){var D=document;try{D.oncontextmenu=null;D.onselectstart=null;D.ondragstart=null;D.oncopy=null;D.oncut=null;D.onpaste=null;}catch(e){}' +
+  'var dev=function(e){var k=(e.key||"").toLowerCase(),c=e.keyCode||0,cd=e.code||"";return c===123||k==="f12"||cd==="F12"||c===45||(e.ctrlKey&&!e.altKey&&(c===85||k==="u"||cd==="KeyU"||c===83||k==="s"||cd==="KeyS"||c===80||k==="p"||cd==="KeyP"))||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(c===73||k==="i"||cd==="KeyI"||c===74||k==="j"||cd==="KeyJ"||c===67||k==="c"||cd==="KeyC"||c===75||k==="k"||cd==="KeyK"))||k==="contextmenu"||cd==="ContextMenu";};' +
+  'var strip=function(el){if(!el||el.nodeType!==1)return;var a=["oncontextmenu","onselectstart","ondragstart","oncopy","oncut","onpaste"];for(var i=0;i<a.length;i++){try{if(el.hasAttribute(a[i]))el.removeAttribute(a[i]);}catch(e){}}};' +
+  'var stripAll=function(){try{var all=D.querySelectorAll("[oncontextmenu],[onselectstart],[ondragstart],[oncopy],[oncut],[onpaste]");for(var i=0;i<all.length;i++)strip(all[i]);}catch(e){}};' +
+  '["contextmenu","selectstart","dragstart","copy","cut","paste"].forEach(function(ev){window.addEventListener(ev,function(e){e.stopImmediatePropagation();},true);});' +
+  'window.addEventListener("keydown",function(e){if(dev(e))e.stopImmediatePropagation();},true);' +
+  'try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){for(var j=0;j<ms[i].addedNodes.length;j++)strip(ms[i].addedNodes[j]);}}).observe(D.documentElement||D,{childList:true,subtree:true});}catch(e){}' +
+  'if(D.readyState==="loading"){D.addEventListener("DOMContentLoaded",stripAll);}else{stripAll();}setInterval(stripAll,4000);})();<\/script>';
+function injectIntoHead(doc, snippet) {
+  let m = /<head[^>]*>/i.exec(doc);
+  if (m) return doc.slice(0, m.index + m[0].length) + snippet + doc.slice(m.index + m[0].length);
+  m = /<html[^>]*>/i.exec(doc);
+  if (m) return doc.slice(0, m.index + m[0].length) + '<head>' + snippet + '</head>' + doc.slice(m.index + m[0].length);
+  return '<!DOCTYPE html><html><head>' + snippet + '</head><body>' + doc + '</body></html>';
+}
+function buildUnblocked(html, url) {
+  const doc = html.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, '<!-- CSP meta tag removed by Unblock Extract so the unblock script can run -->');
+  const snippet = '<base href="' + escapeHtml(url) + '"><style>*,:before,:after{-webkit-user-select:text!important;user-select:text!important}</style>' + UNBLOCK_SCRIPT;
+  return injectIntoHead(doc, snippet);
+}
+function buildPreview(html, url) { return injectIntoHead(html, '<base href="' + escapeHtml(url) + '">'); }
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+const DISPLAY_LIMIT = 1200000;
+let viewTab = 'source';
+const codeCache = { decoded: '', truncated: false };
+function renderStats() {
+  const a = run.analysis, lines = run.text.split('\n').length;
+  $('#fromHost').textContent = run.host;
+  const items = [['Size', fmtBytes(run.bytes)], ['Lines', fmtInt(lines)], ['Charset', String(run.charset).toUpperCase()], ['Route', run.relay], ['Time', (run.ms / 1000).toFixed(1) + ' s'], ['Scripts', a.counts.scripts], ['Styles + links', a.counts.styles + a.counts.links], ['Blocks found', a.blockers.length ? a.blockers.length : 'none']];
+  $('#stats').innerHTML = items.map((it) => '<div class="stat"><b>' + escapeHtml(String(it[1])) + '</b><span>' + escapeHtml(it[0]) + '</span></div>').join('');
+}
+function setTab(tab) {
+  viewTab = tab;
+  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  const isCode = tab === 'source' || tab === 'decoded';
+  $('#codeTools').hidden = !isCode; $('#codePre').hidden = !isCode;
+  $('#analysisPane').hidden = tab !== 'analysis'; $('#assetPane').hidden = tab !== 'assets';
+  $('#copyDecoded').hidden = tab !== 'decoded';
+  if (isCode) renderCode();
+}
+function getDecoded() {
+  if (!codeCache.decoded && run.text) {
+    const limit = Math.min(run.text.length, 3000000);
+    codeCache.decoded = decodeEscapes(decodeEntities(run.text.slice(0, limit)));
+    codeCache.truncated = run.text.length > limit;
+  }
+  return codeCache.decoded;
+}
+function lineNumbers(s) {
+  const lines = s.split('\n'), w = String(lines.length).length; let out = '';
+  for (let i = 0; i < lines.length; i++) out += (i ? '\n' : '') + String(i + 1).padStart(w, ' ') + ' │ ' + lines[i];
+  return out;
+}
+function renderCode() {
+  if (!run.text) return;
+  const decoded = viewTab === 'decoded', full = decoded ? getDecoded() : run.text;
+  const slice = full.slice(0, DISPLAY_LIMIT);
+  const escaped = escapeHtml($('#lineNumbers').checked ? lineNumbers(slice) : slice);
+  const q = $('#find').value.trim();
+  let note = full.length > DISPLAY_LIMIT ? 'Showing the first ' + fmtInt(DISPLAY_LIMIT) + ' of ' + fmtInt(full.length) + ' characters' : 'Showing all ' + fmtInt(full.length) + ' characters';
+  note += decoded ? ' — decoded for reading; Copy and Download give the untouched original' + (codeCache.truncated ? ' (decoded view limited to the first 3,000,000)' : '') : ' — Copy and Download always include the FULL code';
+  let html = escaped;
+  if (q) {
+    const re = new RegExp(escapeRegExp(escapeHtml(q)), 'gi'); let n = 0;
+    html = html.replace(re, (mm) => { n++; return n <= 3000 ? '<mark>' + mm + '</mark>' : mm; });
+    note += ' · ' + fmtInt(n) + ' match' + (n === 1 ? '' : 'es') + (n > 3000 ? ' (first 3,000 highlighted)' : '');
+  }
+  $('#viewerNote').textContent = note;
+  $('#codePre').innerHTML = html;
+}
+function renderAnalysis() {
+  const a = run.analysis, el = $('#analysisPane'), c = a.counts;
+  let html = '<div class="stats">' + [['Lines', c.lines || fmtInt(run.text.split('\n').length)], ['<script>', c.scripts], ['<style>', c.styles], ['<link>', c.links], ['<img>', c.imgs], ['<iframe>', c.iframes], ['<form>', c.forms]].map((it) => '<div class="stat"><b>' + escapeHtml(String(it[1])) + '</b><span>' + escapeHtml(it[0]) + '</span></div>').join('') + '</div>';
+  if (a.isApp) html += '<p class="hint">⚡ <b>JavaScript app detected.</b> The visible page is rendered by scripts, so the raw HTML is small. Open the <b>Assets</b> tab and fetch the .js bundles to see the real app code.</p>';
+  html += '<h3>🔒 Blocks found in this source</h3>' + (a.blockers.length ? '<ul>' + a.blockers.map((b) => '<li>' + escapeHtml(b) + '</li>').join('') + '</ul><p class="hint">These are client-side tricks, not real security. <b>Unblock Extract</b> removes them from the preview copy so right-click, select and copy work again.</p>' : '<p class="hint">No right-click / view-source blockers detected in this source.</p>');
+  html += '<h3>🧩 Encoded or hidden content</h3>' + (a.findings.length ? '<ul>' + a.findings.map((f) => '<li>' + escapeHtml(f.label) + ': <b>' + fmtInt(f.n) + '</b></li>').join('') + '</ul><p class="hint">Open the <b>Decoded view</b> tab to read entities and escapes in plain form.</p>' : '<p class="hint">Nothing encoded detected — the source is plain.</p>');
+  html += '<p class="hint">Visible text (without tags and scripts): ' + fmtInt(a.bodyTextLen) + ' characters.</p>';
+  el.innerHTML = html;
+}
+function renderAssets() {
+  const list = run.analysis.assets, el = $('#assetPane');
+  if (!list.length) { el.innerHTML = '<p class="hint">No external files referenced in this source — everything is inside the HTML.</p>'; return; }
+  el.innerHTML = '<div class="viewer-tools"><span>' + list.length + ' file(s) referenced by this page</span><span><button class="btn small" id="fetchAssets">⬇️ Fetch all JS + CSS (max 30)</button> <button class="btn small" id="dlAssets" hidden>💾 assets.txt</button></span></div>' +
+    '<div class="assets-wrap"><ul class="assets">' + list.map((a, i) => '<li><span class="tag ' + a.type + '">' + a.type + '</span><span class="url" title="' + escapeHtml(a.url) + '">' + escapeHtml(a.url) + '</span><span class="st" data-st="' + i + '"></span><button class="btn small" data-open="' + i + '" title="Open file in a new tab">↗</button><button class="btn small" data-fetch="' + i + '">Fetch</button></li>').join('') + '</ul></div>' +
+    '<p class="hint">“Fetch” downloads the real file through the same routes and adds it to assets.txt. Bundles are usually on CDNs, so most of them load directly.</p>';
+}
+async function fetchAsset(i) {
+  const a = run.analysis && run.analysis.assets[i]; if (!a || (run.fetched[i] && run.fetched[i].busy)) return;
+  const st = $('[data-st="' + i + '"]'), btn = $('[data-fetch="' + i + '"]'); if (!st) return;
+  run.fetched[i] = { busy: true }; st.textContent = '… fetching'; st.className = 'st'; if (btn) btn.disabled = true;
+  try { const r = await fetchText(a.url, 12000); run.fetched[i] = { text: r.text, relay: r.relay, type: a.type, url: a.url }; st.textContent = '✓ ' + fmtBytes(r.text.length) + ' · ' + r.relay; st.className = 'st ok'; }
+  catch (e) { delete run.fetched[i]; st.textContent = '✗ ' + describeError(e); st.className = 'st err'; }
+  if (btn) btn.disabled = false; updateAssetDl();
+}
+function updateAssetDl() { const n = Object.keys(run.fetched).length, b = $('#dlAssets'); if (b) { b.hidden = n === 0; b.textContent = '💾 Download ' + n + ' file(s) as assets.txt'; } }
+async function fetchAllAssets() {
+  const list = run.analysis.assets.map((a, i) => ({ a, i })).filter((o) => (o.a.type === 'js' || o.a.type === 'css') && !run.fetched[o.i]).slice(0, 30);
+  if (!list.length) { toast('No JS / CSS files left to fetch'); return; }
+  const btn = $('#fetchAssets'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Fetching ' + list.length + '…'; }
+  for (const o of list) { await fetchAsset(o.i); await new Promise((r) => setTimeout(r, 150)); }
+  if (btn) { btn.disabled = false; btn.textContent = '⬇️ Fetch all JS + CSS (max 30)'; }
+  toast('✅ Done fetching ' + list.length + ' file(s)'); Sfx.success();
+}
+function downloadAssets() {
+  const parts = Object.keys(run.fetched).sort((a, b) => Number(a) - Number(b)).map((i) => { const f = run.fetched[i]; return '/* ===== ' + f.type.toUpperCase() + ' · ' + f.url + ' · ' + fmtBytes(f.text.length) + ' ===== */\n' + f.text + '\n'; });
+  if (!parts.length) return;
+  download('assets.txt', parts.join('\n\n'), 'text/plain;charset=utf-8'); toast('⬇️ assets.txt downloaded'); Voice.say(LINES.download('assets.txt')); Sfx.success();
+}
+
+/* =========================================================
+   Actions: copy, open, preview, download
+   ========================================================= */
+async function copyText(text) {
+  if (!text) return null;
+  if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(text); return 'clipboard'; } catch (e) { /* fall through */ } }
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); ta.remove(); if (ok) return 'exec';
+  } catch (e) { /* ignore */ }
+  return null;
+}
+async function copyAll() {
+  if (!run.text) { toast('Extract a link first'); return; }
+  const how = await copyText(run.text);
+  if (how) { toast('📋 All codes copied (' + fmtBytes(run.bytes) + ')'); Voice.say(LINES.copy()); Sfx.success(); }
+  else { toast('⚠️ Copy blocked — click in the code box, press Ctrl+A then Ctrl+C'); Sfx.error(); }
+}
+function openCodesTab() {
+  if (!run.text) { toast('Extract a link first'); return; }
+  const u = URL.createObjectURL(new Blob([run.text], { type: 'text/plain;charset=utf-8' }));
+  const w = window.open(u, '_blank');
+  if (!w) toast('⚠️ Pop-up blocked — allow pop-ups for this page and try again'); else toast('🚀 All codes opened in a new tab (plain text, nothing changed)');
+  setTimeout(() => URL.revokeObjectURL(u), 300000);
+}
+function openPreview() {
+  if (!run.text) { toast('Extract a link first'); return; }
+  const html = run.mode === 'unblock' ? run.unblocked : buildPreview(run.text, run.url);
+  const u = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const w = window.open(u, '_blank');
+  if (!w) toast('⚠️ Pop-up blocked — allow pop-ups for this page and try again');
+  else toast('🚀 Preview opened in a new tab' + (run.mode === 'unblock' ? ' — unblocked: right-click, select and copy work' : ''));
+  setTimeout(() => URL.revokeObjectURL(u), 300000);
+}
+function download(filename, content, type) {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function downloadHtml(silent) { if (!run.text) return; download('index.html', run.text, 'text/html;charset=utf-8'); if (!silent) { toast('⬇️ index.html downloaded'); Voice.say(LINES.download('index.html')); Sfx.success(); } }
+function downloadTxt(silent) { if (!run.text) return; download('index.txt', run.text, 'text/plain;charset=utf-8'); if (!silent) { toast('⬇️ index.txt downloaded'); Voice.say(LINES.download('index dot T X T')); Sfx.success(); } }
+function downloadUnblocked(silent) { if (!run.unblocked) return; download('index-unblocked.html', run.unblocked, 'text/html;charset=utf-8'); if (!silent) { toast('⬇️ index-unblocked.html downloaded'); Voice.say(LINES.download('index unblocked')); Sfx.success(); } }
+let toastTimer = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800); }
+
+/* =========================================================
+   Done flow: fireworks, auto-copy, auto-download, dialog, bomb
+   ========================================================= */
+async function onExtracted() {
+  run.analysis = analyze(run.text, run.url);
+  if (run.mode === 'unblock') run.unblocked = buildUnblocked(run.text, run.url);
+  codeCache.decoded = ''; codeCache.truncated = false;
+  renderStats(); renderAnalysis(); renderAssets(); setTab('source');
+  $('#resultHead').hidden = false; $('#viewerCard').hidden = false;
+  $('#dlUnblock').hidden = run.mode !== 'unblock';
+  setBusy(false);
+  FX.show(5000); FX.burst(window.innerWidth / 2, window.innerHeight * 0.35, 160, 'fw', rnd(360)); flash(); Sfx.explosion();
+  const copied = await copyText(run.text);
+  const copyMsg = copied ? '✅ Full codes copied to your clipboard — ' + fmtBytes(run.bytes) + ', nothing missing. Paste them anywhere with Ctrl+V.' : '⚠️ Your browser blocked the automatic copy (that can happen when the fetch takes a while). Tap “Copy again” — one click and everything is copied.';
+  const dl = settings.autoDownload; let dlMsg;
+  if (dl === 'both') { setTimeout(() => downloadHtml(true), 500); setTimeout(() => downloadTxt(true), 1500); dlMsg = '⬇️ index.html and index.txt (Notepad) are downloading now — check your Downloads folder.'; }
+  else if (dl === 'html') { setTimeout(() => downloadHtml(true), 500); dlMsg = '⬇️ index.html is downloading now — check your Downloads folder.'; }
+  else dlMsg = 'Auto-download is off — use the download buttons whenever you want the files.';
+  if (run.analysis.isApp) dlMsg += ' ⚡ This page is a JavaScript app: open the Assets tab for the .js bundles.';
+  if (run.analysis.blockers.length && run.mode === 'unblock') dlMsg += ' 🔓 ' + run.analysis.blockers.length + ' block(s) removed from the preview copy.';
+  showDoneModal(copied, copyMsg, dlMsg);
+  Voice.say(LINES.done(run.bytes, copied, dl));
+}
+function showDoneModal(copied, copyMsg, dlMsg) {
+  $('#mTitle').textContent = copied ? '🎉 Full codes copied!' : '🎉 Extraction done!';
+  $('#mMsg').innerHTML = '<p>' + escapeHtml(copyMsg) + '</p><p>' + escapeHtml(dlMsg) + '</p>';
+  const lines = run.text.split('\n').length;
+  $('#mStats').innerHTML = [['Link', run.host], ['Size', fmtBytes(run.bytes)], ['Lines', fmtInt(lines)], ['Route', run.relay], ['Time', (run.ms / 1000).toFixed(1) + ' s']].map((it) => '<li><b>' + escapeHtml(String(it[1])) + '</b>' + escapeHtml(it[0]) + '</li>').join('');
+  const bd = $('#backdrop'); bd.classList.remove('closing'); bd.classList.add('show'); bd.setAttribute('aria-hidden', 'false');
+}
+function closeModal(withBomb, x, y) {
+  const bd = $('#backdrop'); if (!bd.classList.contains('show') || bd.classList.contains('closing')) return;
+  if (withBomb) {
+    if (x == null || y == null) { const r = $('.modal', bd).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    bombAt(x, y); FX.show(5000); Sfx.explosion(); Voice.say(LINES.boom());
+  }
+  bd.classList.add('closing'); bd.setAttribute('aria-hidden', 'true');
+  setTimeout(() => bd.classList.remove('show', 'closing'), 600);
+}
+function bombAt(x, y) {
+  const el = document.createElement('div'); el.className = 'bomb'; el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 5200);
+  FX.burst(x, y, 220, 'fw', rnd(360)); FX.burst(x, y, 60, 'bolt', 200);
+}
+function flash() { const el = document.createElement('div'); el.className = 'flash'; document.body.appendChild(el); setTimeout(() => el.remove(), 5200); }
+
+/* =========================================================
+   Relay self-test (real requests)
+   ========================================================= */
+async function testRelays() {
+  const btn = $('#testRelays'), ul = $('#relayStatus'); if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '⏳ Testing… up to a minute'; ul.innerHTML = ''; Voice.say('Testing routes. This can take a minute.');
+  const list = buildRelayList(), good = [];
+  for (const r of list) {
+    const li = document.createElement('li'); li.innerHTML = '<span>' + escapeHtml(r.name) + '</span><span>…</span>'; ul.appendChild(li);
+    const st = li.lastElementChild, t0 = now(), ctrl = new AbortController();
+    try {
+      const res = await fetchViaRelay(Object.assign({}, r, { timeout: 12000 }), 'https://example.com', () => {}, ctrl);
+      const ok = /example/i.test(decodeBytes(res.bytes, 'utf-8')) && res.bytes.length > 100, ms = Math.round(now() - t0);
+      st.textContent = (ok ? '✓ ' : '✗ ') + ms + ' ms · ' + fmtBytes(res.bytes.length); st.style.color = ok ? 'var(--ok)' : 'var(--err)';
+      if (ok) good.push({ id: r.id, ms });
+    } catch (e) { st.textContent = '✗ ' + describeError(e); st.style.color = 'var(--err)'; }
+  }
+  good.sort((a, b) => a.ms - b.ms);
+  const goodIds = good.map((g) => g.id);
+  settings.relayOrder = JSON.stringify(goodIds.concat(list.map((r) => r.id).filter((id) => goodIds.indexOf(id) < 0)));
+  settings.lastGood = good.length ? good[0].id : ''; saveSettings();
+  btn.disabled = false; btn.textContent = '🧪 Test relays now';
+  toast(good.length ? '✅ ' + good.length + ' route(s) working — fastest first from now on' : '❌ No public route answered from this network');
+  Voice.say(good.length ? LINES.testOk(good.length) : LINES.testFail());
+}
+
+/* =========================================================
+   Wiring
+   ========================================================= */
+function togglePanel(force) {
+  const p = $('#fxPanel'), open = typeof force === 'boolean' ? force : !p.classList.contains('open');
+  p.classList.toggle('open', open); $('#fxTab').classList.toggle('open', open); $('#fxTab').setAttribute('aria-expanded', String(open));
+}
+function wire() {
+  ui.bar = $('#bar'); ui.fill = $('#barFill'); ui.pct = $('#pct'); ui.status = $('#status'); ui.log = $('#log');
+  $('#form').addEventListener('submit', (e) => { e.preventDefault(); extract($('#url').value, $('#modeSeg .active').dataset.mode); });
+  $('#modeSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mode]'); if (!b) return;
+    $$('#modeSeg button').forEach((x) => x.classList.toggle('active', x === b));
+    $('#modeHint').textContent = b.dataset.mode === 'unblock'
+      ? 'For pages that disable right-click or block view-source: fetches the source AND removes those client-side blocks from the preview copy. Private / login-only pages stay private.'
+      : 'Pulls the real view-page-source of a public link, exactly as the server sends it.';
+    Sfx.click();
+  });
+  $$('.chip[data-fill]').forEach((c) => c.addEventListener('click', () => { $('#url').value = c.dataset.fill; $('#url').focus(); Sfx.click(); }));
+  $('#pasteBtn').addEventListener('click', async () => {
+    try { const t = await navigator.clipboard.readText(); if (t) { $('#url').value = t.trim(); $('#url').focus(); toast('📋 Link pasted'); } else toast('Clipboard is empty'); }
+    catch (e) { $('#url').focus(); toast('Tap the box and press Ctrl+V to paste'); }
+  });
+  $('#copyBtn').addEventListener('click', copyAll);
+  $('#openBtn').addEventListener('click', openCodesTab);
+  $('#dlHtml').addEventListener('click', () => downloadHtml(false));
+  $('#dlTxt').addEventListener('click', () => downloadTxt(false));
+  $('#dlUnblock').addEventListener('click', () => downloadUnblocked(false));
+  $('#previewBtn').addEventListener('click', openPreview);
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) { setTab(b.dataset.tab); Sfx.click(); } });
+  let findTimer = null;
+  $('#find').addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(renderCode, 200); });
+  $('#lineNumbers').addEventListener('change', renderCode);
+  $('#copyDecoded').addEventListener('click', async () => { const ok = await copyText(getDecoded()); toast(ok ? '📋 Decoded text copied' : '⚠️ Copy failed'); if (ok) Sfx.success(); });
+  $('#assetPane').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-fetch]'), o = e.target.closest('[data-open]');
+    if (f) fetchAsset(Number(f.dataset.fetch));
+    else if (o) { const a = run.analysis.assets[Number(o.dataset.open)]; if (a) window.open(a.url, '_blank', 'noopener'); }
+    else if (e.target.closest('#fetchAssets')) fetchAllAssets();
+    else if (e.target.closest('#dlAssets')) downloadAssets();
+  });
+  $('#backdrop').addEventListener('click', (e) => { if (e.target === $('#backdrop')) closeModal(true, e.clientX, e.clientY); });
+  $('#mCopy').addEventListener('click', copyAll);
+  $('#mHtml').addEventListener('click', () => downloadHtml(false));
+  $('#mTxt').addEventListener('click', () => downloadTxt(false));
+  $('#mPreview').addEventListener('click', openPreview);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#fxPanel').classList.contains('open')) togglePanel(false); else closeModal(true); } });
+  $('#fxTab').addEventListener('click', () => { togglePanel(); Sfx.click(); });
+  $('#fxClose').addEventListener('click', () => togglePanel(false));
+  document.addEventListener('click', (e) => { if (!$('#fxPanel').classList.contains('open')) return; if (e.target.closest('#fxPanel') || e.target.closest('#fxTab')) return; togglePanel(false); });
+  $('#themeSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-theme]'); if (!b) return; settings.theme = b.dataset.theme; saveSettings(); applySettings(); Sfx.click(); });
+  $$('.switch input[data-fx]').forEach((cb) => cb.addEventListener('change', () => { settings[cb.dataset.fx] = cb.checked; saveSettings(); applySettings(); Sfx.click(); }));
+  $('#mixAll').addEventListener('click', () => { FX_KEYS.forEach((k) => { settings[k] = true; }); saveSettings(); applySettings(); FX.show(2500); toast('🌈 ALL effects mixed on'); Sfx.success(); });
+  $('#allOff').addEventListener('click', () => { ['sparkles', 'glitter', 'aurora', 'fireworks', 'electric', 'neon'].forEach((k) => { settings[k] = false; }); saveSettings(); applySettings(); toast('🔌 Visual effects off'); Sfx.click(); });
+  $('#autoDl').addEventListener('change', (e) => { settings.autoDownload = e.target.value; saveSettings(); });
+  $('#customRelays').addEventListener('change', (e) => { settings.customRelays = e.target.value; saveSettings(); toast('Custom relay saved'); });
+  $('#testRelays').addEventListener('click', testRelays);
+  window.addEventListener('pointerdown', () => Sfx.ensure(), { once: true });
+}
+
+applySettings();
+wire();
+FX.init();
+})();
+</script>
+</body>
+</html>
